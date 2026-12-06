@@ -1,0 +1,63 @@
+{% extends "allauth/layouts/entrance.html" %}
+{% load i18n allauth %}
+{% block head_title %}{% trans "Sign In" %}{% endblock head_title %}
+{% block content %}
+<div>
+  <p class="text-xs font-bold uppercase tracking-widest text-brand-600">Welcome back</p>
+  <h1 class="mt-1 text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">Sign in to Rachayitha</h1>
+  <p class="mt-2 text-sm text-slate-600">
+    New here? <a href="{{ signup_url }}" class="link">Create a free account →</a>
+  </p>
+</div>
+
+{% if form.non_field_errors %}
+<div class="rounded-xl bg-red-50 p-3.5 text-sm text-red-700 ring-1 ring-red-200" role="alert">
+  {% for err in form.non_field_errors %}<p>{{ err }}</p>{% endfor %}
+</div>
+{% endif %}
+
+{% if not SOCIALACCOUNT_ONLY %}
+<form method="post" action="{% url 'account_login' %}" class="space-y-4">
+  {% csrf_token %}
+  {{ redirect_field }}
+
+  {% for field in form %}
+    {% if field.name == "remember" %}
+      <div class="flex items-center justify-between pt-1">
+        <label class="flex items-center gap-2 text-sm text-slate-600" for="{{ field.id_for_label }}">
+          <input type="checkbox" name="{{ field.html_name }}" id="{{ field.id_for_label }}"
+                 class="rounded border-slate-300 text-brand-600 focus:ring-brand-500"
+                 {% if field.value %}checked{% endif %}>
+          <span>Keep me signed in</span>
+        </label>
+        <a href="{% url 'account_reset_password' %}" class="text-xs font-semibold text-brand-600 hover:text-brand-700 hover:underline">Forgot password?</a>
+      </div>
+    {% else %}
+      <div>
+        <label for="{{ field.id_for_label }}" class="label">{{ field.label }}</label>
+        <input type="{% if 'password' in field.name %}password{% elif field.name == 'login' %}email{% else %}text{% endif %}"
+               name="{{ field.html_name }}"
+               id="{{ field.id_for_label }}"
+               value="{{ field.value|default:'' }}"
+               autocomplete="{% if field.name == 'login' %}email{% elif 'password' in field.name %}current-password{% endif %}"
+               placeholder="{% if field.name == 'login' %}you@company.com{% else %}••••••••••{% endif %}"
+               {% if field.field.required %}required{% endif %}
+               class="input py-2.5">
+        {% if field.errors %}
+          <p class="mt-1.5 text-xs font-medium text-red-600">{{ field.errors|join:" " }}</p>
+        {% endif %}
+      </div>
+    {% endif %}
+  {% endfor %}
+
+  <button type="submit" class="btn-primary w-full py-3 text-sm">
+    <span>Sign in</span>
+    <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3"/></svg>
+  </button>
+</form>
+{% endif %}
+
+{% if SOCIALACCOUNT_ENABLED %}
+  {% include "socialaccount/snippets/login.html" with page_layout="entrance" %}
+{% endif %}
+{% endblock content %}

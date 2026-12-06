@@ -1,0 +1,18 @@
+{% extends "base.html" %}{% block title %}Data removal request{% endblock %}
+{% block content %}
+<div class="mx-auto max-w-xl px-4 py-12">
+  <h1 class="text-2xl font-bold">Data removal request</h1>
+  <p class="mt-2 text-sm text-slate-600">If your public posts were collected through Rachayitha, tell us the profile and we'll delete matching posts from our systems and stop serving them to customers. We respond within 30 days.</p>
+  <form method="post" class="card mt-6 space-y-4">
+    {% csrf_token %}
+    {% for field in form %}
+      {% if field.name == "confirm" %}
+      <label class="flex items-start gap-2 text-sm">{{ field.as_widget }} <span>{{ field.label }}</span></label>{% include "partials/field_errors.html" %}
+      {% else %}
+      <div><label class="label" for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field.as_widget }}{% include "partials/field_errors.html" %}</div>
+      {% endif %}
+    {% endfor %}
+    <button class="btn-primary w-full">Submit request</button>
+  </form>
+</div>
+{% endblock %}

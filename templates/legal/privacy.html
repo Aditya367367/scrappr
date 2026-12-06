@@ -1,0 +1,18 @@
+{% extends "legal/base_legal.html" %}{% block title %}Privacy Policy{% endblock %}
+{% block legal %}
+<h1>Privacy Policy</h1>
+<h2>Data about our customers</h2>
+<p>We process your email address, name, country, billing details (including an optional GSTIN), payment status from Razorpay or Stripe (we never see full card numbers), usage records, audit logs of security-relevant actions, and technical logs (IP address, user agent) to provide, secure and bill for the Service.</p>
+<p>To stop abuse of the free tier we keep a one-way hash of the normalised email address of deleted accounts that used free posts. The hash cannot be reversed into your email address.</p>
+<h2>Data about people whose public posts are collected</h2>
+<p>Scrape jobs collect publicly visible posts and the public author details shown alongside them (name, handle, profile URL, follower count). We do not collect private messages, email addresses, phone numbers or any content behind a login. Our customers decide which targets to scrape and are responsible for their lawful use of that data. Posts are deleted automatically after 30 days (Free) or 90 days (paid plans).</p>
+<p>If your public posts appear in our systems, you can ask us to delete them using the <a href="{% url 'legal:data_removal' %}">data removal form</a>. We respond within 30 days.</p>
+<h2>Legal bases and your rights</h2>
+<p>We process customer data to perform our contract with you and for our legitimate interests in security and fraud prevention. Under the DPDP Act 2023 and the GDPR you may request access, correction, erasure or portability of your personal data and may withdraw consent where processing relies on it. Delete your account at any time in Settings: this hard-deletes your account and all associated data.</p>
+<h2>Processors</h2>
+<p>We use hosting providers, Razorpay and Stripe (payments), Apify (scraping infrastructure), an email delivery provider and Sentry (error monitoring, configured not to send personal data). Data may be transferred outside India or the EEA under appropriate safeguards.</p>
+<h2>Security</h2>
+<p>All traffic uses TLS. API keys are stored only as SHA-256 hashes. Access to production data is restricted and logged.</p>
+<h2>Contact / Grievance Officer</h2>
+<p>For privacy requests or grievances under the DPDP Act, email <a href="mailto:privacy@rachayitha.app">privacy@rachayitha.app</a>.</p>
+{% endblock %}

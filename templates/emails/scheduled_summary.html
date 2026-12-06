@@ -1,0 +1,8 @@
+<div style="font-family:system-ui,sans-serif;max-width:560px;margin:auto;color:#1e293b">
+  <h2 style="margin-bottom:4px">{{ schedule.name }}</h2>
+  <p style="color:#64748b;margin-top:0">{{ job.get_platform_display }} · {{ job.target }}</p>
+  <p><strong>{{ job.posts_scraped }}</strong> new post{{ job.posts_scraped|pluralize }} collected · status: {{ job.get_status_display }}</p>
+  {% if job.error_message %}<p style="color:#b45309">{{ job.error_message }}</p>{% endif %}
+  {% for post in posts %}<div style="border-left:3px solid #2546eb;padding:4px 10px;margin:8px 0;font-size:14px"><strong>{{ post.author_handle|default:post.author_name|default:"" }}</strong>: {{ post.text|default:""|truncatechars:160 }}</div>{% endfor %}
+  <p><a href="{{ site_url }}{{ job.get_absolute_url }}" style="background:#2546eb;color:#fff;padding:10px 16px;border-radius:8px;text-decoration:none;display:inline-block">View results</a></p>
+</div>

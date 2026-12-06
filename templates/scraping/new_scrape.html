@@ -1,0 +1,76 @@
+{% extends "base.html" %}{% block title %}New scrape{% endblock %}
+{% block content %}
+<div class="mx-auto max-w-3xl px-4 py-8 sm:px-6 lg:px-8">
+  <h1 class="text-2xl font-bold text-slate-900">New scrape</h1>
+  <p class="mt-1 text-sm text-slate-500">Only publicly visible posts are collected. You'll never be asked for social media passwords.</p>
+
+  {% if quota.exhausted %}
+  <div class="mt-6 rounded-xl bg-amber-50 p-4 text-sm text-amber-900 ring-1 ring-amber-200">
+    You've used all posts in your plan. <a class="link" href="{% url 'billing:pricing' %}">Upgrade to continue</a>.
+  </div>
+  {% endif %}
+
+  <form method="post" action="{% url 'scraping:new' %}" class="card mt-6 space-y-6" novalidate
+        x-data="{ platform: '{{ platform }}', n: {{ form.posts_requested.value|default:10 }}, remaining: {{ quota.remaining }} }">
+    {% csrf_token %}
+    {% if form.non_field_errors %}<div class="rounded-lg bg-red-50 p-3 text-sm text-red-700 ring-1 ring-red-200">{{ form.non_field_errors|join:" " }}</div>{% endif %}
+    <input type="hidden" name="platform" :value="platform" value="{{ platform }}">
+
+    <div>
+      <span class="label">Platform</span>
+      <div class="grid grid-cols-2 gap-2 rounded-xl bg-slate-100 p-1.5 sm:grid-cols-4" role="tablist">
+        {% for value, label in platforms %}
+        <button type="button" role="tab" :aria-selected="(platform === '{{ value }}').toString()"
+                class="flex items-center justify-center gap-2 rounded-lg px-3 py-2 text-sm font-medium transition"
+                :class="platform === '{{ value }}' ? 'bg-white shadow text-slate-900' : 'text-slate-500 hover:text-slate-800'"
+                @click="platform = '{{ value }}'"
+                hx-get="{% url 'scraping:fields' %}?platform={{ value }}" hx-target="#target-fields" hx-swap="innerHTML">
+          {% include "partials/platform_icon.html" with platform=value %} {{ label }}
+        </button>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div id="target-fields">
+      {% include "scraping/partials/target_fields.html" with choices=form.fields.input_type.choices %}
+    </div>
+
+    <div>
+      <label for="id_posts_requested" class="label">Number of posts</label>
+      <input type="number" name="posts_requested" id="id_posts_requested" class="input max-w-[12rem]" min="1"
+             max="{{ form.fields.posts_requested.widget.attrs.max }}" x-model.number="n" value="{{ form.posts_requested.value|default:10 }}" required>
+      {% include "partials/field_errors.html" with field=form.posts_requested %}
+      <p class="mt-1 text-xs text-slate-500">{{ quota.remaining }} post{{ quota.remaining|pluralize }} left in your {% if quota.is_free %}free allowance{% else %}plan this period{% endif %}.</p>
+      <p x-show="n > remaining" x-cloak class="mt-2 rounded-lg bg-amber-50 p-2 text-xs text-amber-800 ring-1 ring-amber-200">
+        That's more than your remaining quota. The job will be capped at <span x-text="remaining"></span> posts.
+        <a class="link" href="{% url 'billing:pricing' %}">Upgrade</a> for more.
+      </p>
+    </div>
+
+    <details class="rounded-lg border border-slate-200 p-4" {% if form.date_from.value or form.min_likes.value %}open{% endif %}>
+      <summary class="cursor-pointer text-sm font-medium text-slate-700">Optional filters</summary>
+      <div class="mt-4 grid gap-4 sm:grid-cols-2">
+        <div><label class="label" for="id_date_from">From date</label><input type="date" name="date_from" id="id_date_from" class="input" value="{{ form.date_from.value|default:'' }}">{% include "partials/field_errors.html" with field=form.date_from %}</div>
+        <div><label class="label" for="id_date_to">To date</label><input type="date" name="date_to" id="id_date_to" class="input" value="{{ form.date_to.value|default:'' }}">{% include "partials/field_errors.html" with field=form.date_to %}</div>
+        <div><label class="label" for="id_min_likes">Minimum likes</label><input type="number" min="0" name="min_likes" id="id_min_likes" class="input" value="{{ form.min_likes.value|default:'' }}">{% include "partials/field_errors.html" with field=form.min_likes %}</div>
+        <div class="flex items-end"><label class="flex items-center gap-2 text-sm"><input type="checkbox" name="include_reposts" class="rounded border-slate-300 text-brand-600" {% if form.include_reposts.value or not form.is_bound %}checked{% endif %}> Include reposts / retweets</label></div>
+      </div>
+    </details>
+
+    {% if form.accept_aup %}
+    <div class="rounded-lg bg-slate-50 p-4 ring-1 ring-slate-200">
+      <label class="flex items-start gap-3 text-sm text-slate-700">
+        <input type="checkbox" name="accept_aup" class="mt-0.5 rounded border-slate-300 text-brand-600" required>
+        <span>{{ form.accept_aup.label }} <a class="link" href="{% url 'legal:aup' %}" target="_blank">Read the policy</a>.</span>
+      </label>
+      {% include "partials/field_errors.html" with field=form.accept_aup %}
+    </div>
+    {% endif %}
+
+    <div class="flex justify-end gap-3">
+      <a href="{% url 'dashboard:home' %}" class="btn-secondary">Cancel</a>
+      <button type="submit" class="btn-primary" {% if quota.exhausted %}disabled{% endif %}>Start scrape</button>
+    </div>
+  </form>
+</div>
+{% endblock %}

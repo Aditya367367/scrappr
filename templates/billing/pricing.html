@@ -1,0 +1,14 @@
+{% extends "base.html" %}{% block title %}Pricing{% endblock %}
+{% block content %}
+<section class="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8" x-data="{ yearly: false }">
+  <div class="mx-auto max-w-2xl text-center">
+    <p class="text-xs font-bold uppercase tracking-widest text-brand-600">Pricing</p>
+    <h1 class="mt-2 text-4xl font-extrabold tracking-tight text-slate-900 sm:text-5xl">Simple, usage-based pricing</h1>
+    <p class="mt-4 text-lg text-slate-600">Start with 10 free posts. Pay only for posts actually scraped — failed or missing posts are never charged.</p>
+  </div>
+  <div class="mt-8 flex justify-center">{% include "billing/partials/interval_toggle.html" %}</div>
+  {% if request.GET.need_country %}<p class="mt-6 text-center text-sm font-medium text-amber-700">Choose your billing country on the plan you want.</p>{% endif %}
+  <div class="mt-10">{% include "billing/partials/plan_cards.html" %}</div>
+  <p class="mt-10 text-center text-sm text-slate-500">Indian customers are billed in INR via Razorpay (GST invoices available). Everyone else is billed in USD via Stripe. Cancel any time.</p>
+</section>
+{% endblock %}

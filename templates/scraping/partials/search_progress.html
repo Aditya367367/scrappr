@@ -1,0 +1,24 @@
+<div id="search-progress" class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4"
+     {% if still_active %}hx-get="{% url 'scraping:search_progress' batch.pk %}" hx-trigger="every 3s" hx-swap="outerHTML" hx-headers='{"X-Last-Total": "{{ total_scraped }}"}'{% endif %}>
+  {% for job in jobs %}
+  <div class="card p-4">
+    <div class="flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2">
+        {% include "partials/platform_icon.html" with platform=job.platform %}
+        <div>
+          <p class="text-sm font-bold text-slate-900">{{ job.get_platform_display }}</p>
+          <p class="text-[11px] text-slate-400">{{ job.get_input_type_display }}</p>
+        </div>
+      </div>
+      {% include "partials/status_badge.html" with status=job.status label=job.get_status_display %}
+    </div>
+    <div class="mt-3 flex items-center justify-between text-xs text-slate-600 tabular-nums">
+      <span><strong>{{ job.posts_scraped }}</strong> / {{ job.posts_requested }} posts</span>
+      <a href="{% url 'scraping:job_detail' job.pk %}" class="link">Job #{{ job.pk }} →</a>
+    </div>
+    {% if job.error_message %}
+      <p class="mt-2 line-clamp-2 text-[11px] {% if job.status == 'failed' %}text-red-600{% else %}text-amber-700{% endif %}" title="{{ job.error_message }}">{{ job.error_message }}</p>
+    {% endif %}
+  </div>
+  {% endfor %}
+</div>

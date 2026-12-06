@@ -1,0 +1,15 @@
+{% if messages %}
+<div class="mx-auto mt-4 max-w-7xl space-y-2 px-4 sm:px-6 lg:px-8" id="messages">
+  {% for message in messages %}
+  <div x-data="{ show: true }" x-show="show" x-transition
+       class="flex items-start justify-between rounded-lg px-4 py-3 text-sm ring-1
+       {% if message.tags == 'error' %}bg-red-50 text-red-800 ring-red-200
+       {% elif message.tags == 'warning' %}bg-amber-50 text-amber-800 ring-amber-200
+       {% elif message.tags == 'success' %}bg-emerald-50 text-emerald-800 ring-emerald-200
+       {% else %}bg-sky-50 text-sky-800 ring-sky-200{% endif %}" role="status">
+    <span>{{ message }}</span>
+    <button type="button" @click="show = false" class="ml-4 opacity-60 hover:opacity-100" aria-label="Dismiss">✕</button>
+  </div>
+  {% endfor %}
+</div>
+{% endif %}

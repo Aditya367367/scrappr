@@ -1,0 +1,65 @@
+{% extends "base.html" %}{% block title %}Job #{{ job.pk }}{% endblock %}
+{% block content %}
+<div class="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+  <a href="{% url 'dashboard:home' %}" class="text-sm text-slate-500 hover:text-slate-800">← Dashboard</a>
+  <div class="mt-2 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+    <div class="flex items-center gap-3">
+      {% include "partials/platform_icon.html" with platform=job.platform %}
+      <div>
+        <h1 class="text-xl font-bold text-slate-900 break-all">{{ job.target }}</h1>
+        <p class="text-sm text-slate-500">{{ job.get_platform_display }} · {{ job.get_input_type_display }} · Job #{{ job.pk }} · {{ job.created_at|date:"M j, Y H:i" }}</p>
+      </div>
+    </div>
+    <div class="flex flex-wrap gap-2">
+      {% for fmt in export_formats %}<a href="{% url 'scraping:job_export' job.pk fmt %}" class="btn-secondary btn-sm">⬇ {{ fmt|upper }}</a>{% endfor %}
+      <form method="post" action="{% url 'scraping:job_rerun' job.pk %}">{% csrf_token %}<button class="btn-secondary btn-sm">↻ Re-run</button></form>
+      <form method="post" action="{% url 'scraping:job_delete' job.pk %}" onsubmit="return confirm('Delete this job and all its results?')">{% csrf_token %}<button class="btn-secondary btn-sm text-red-600">Delete</button></form>
+    </div>
+  </div>
+
+  <div class="mt-6">{% include "scraping/partials/job_progress.html" %}</div>
+
+  {% if job.filters.date_from or job.filters.date_to or job.filters.min_likes or job.filters.include_reposts is False %}
+  <p class="mt-3 text-xs text-slate-500">Filters:
+    {% if job.filters.date_from %}from {{ job.filters.date_from }} {% endif %}{% if job.filters.date_to %}to {{ job.filters.date_to }} {% endif %}
+    {% if job.filters.min_likes %}· ≥{{ job.filters.min_likes }} likes {% endif %}{% if job.filters.include_reposts is False %}· no reposts{% endif %}
+  </p>
+  {% endif %}
+
+  <div class="mt-8" x-data="columnPrefs()" x-init="load()">
+    <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <h2 class="text-lg font-semibold">Results</h2>
+      <div class="flex flex-wrap items-center gap-2">
+        <input type="search" name="q" placeholder="Search text, author or #hashtag" class="input w-64"
+               hx-get="{% url 'scraping:job_results' job.pk %}" hx-trigger="input changed delay:400ms, search"
+               hx-target="#results" hx-include="#results-sort">
+        <div class="relative" x-data="{ open: false }">
+          <button type="button" class="btn-secondary btn-sm" @click="open = !open" @click.outside="open = false">Columns ▾</button>
+          <div x-show="open" x-cloak class="absolute right-0 z-10 mt-1 w-44 rounded-lg bg-white p-2 shadow-lg ring-1 ring-slate-200">
+            {% for key, label in columns %}
+            <label class="flex items-center gap-2 px-2 py-1 text-sm"><input type="checkbox" class="rounded border-slate-300 text-brand-600" :checked="cols['{{ key }}']" @change="toggle('{{ key }}')"> {{ label }}</label>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+    </div>
+    <div id="results" class="mt-3"
+         hx-get="{% url 'scraping:job_results' job.pk %}" hx-trigger="load, jobFinished from:body, refreshResults from:body"
+         hx-include="[name='q']">
+      <div class="card text-center text-sm text-slate-500">Loading results…</div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+  function columnPrefs() {
+    const defaults = { author: true, text: true, posted: true, likes: true, comments: true, shares: true, views: false, media: true };
+    return {
+      cols: { ...defaults },
+      load() { try { Object.assign(this.cols, JSON.parse(localStorage.getItem("rach-cols") || "{}")); } catch (e) {} },
+      toggle(k) { this.cols[k] = !this.cols[k]; localStorage.setItem("rach-cols", JSON.stringify(this.cols)); },
+    };
+  }
+</script>
+{% endblock %}

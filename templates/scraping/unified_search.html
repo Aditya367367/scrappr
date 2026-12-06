@@ -1,0 +1,115 @@
+{% extends "base.html" %}{% block title %}Search all platforms{% endblock %}
+{% block content %}
+<div class="mx-auto max-w-4xl px-4 py-10 sm:px-6 lg:px-8">
+  <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+    <div>
+      <p class="text-xs font-bold uppercase tracking-widest text-brand-600">Unified Search</p>
+      <h1 class="mt-1 text-3xl font-extrabold tracking-tight text-slate-900">Search once across all platforms</h1>
+      <p class="mt-1 text-sm text-slate-500">Enter a topic, keyword, handle, or URL once — Rachayitha searches every selected platform in parallel and combines the results.</p>
+    </div>
+    <a href="{% url 'scraping:new' %}" class="btn-secondary btn-sm shrink-0">Single-platform scrape</a>
+  </div>
+
+  {% if quota.exhausted %}
+  <div class="mt-6 rounded-2xl bg-amber-50 p-4 text-sm text-amber-900 ring-1 ring-amber-200">
+    You've used all posts in your plan. <a class="link" href="{% url 'billing:pricing' %}">Upgrade to continue</a>.
+  </div>
+  {% endif %}
+
+  <form method="post" action="{% url 'scraping:unified_search' %}" class="card mt-6 space-y-6" novalidate>
+    {% csrf_token %}
+    {% if form.non_field_errors %}
+      <div class="rounded-xl bg-red-50 p-3.5 text-sm text-red-700 ring-1 ring-red-200">{{ form.non_field_errors|join:" " }}</div>
+    {% endif %}
+
+    <div>
+      <label for="id_query" class="label">What do you want to search?</label>
+      <div class="relative">
+        <input type="text" name="query" id="id_query" class="input py-3 pl-4 pr-4 text-base" required maxlength="500"
+               placeholder="e.g. python developer, ai agents, @nasa, or https://blog.python.org/"
+               value="{{ form.query.value|default:'' }}">
+      </div>
+      {% include "partials/field_errors.html" with field=form.query %}
+      <p class="mt-1.5 text-xs text-slate-500">
+        Tip: Public web keywords search Hacker News, Dev.to &amp; Wikipedia with zero API keys. LinkedIn, Instagram &amp; X keyword/hashtag searches also run automatically when <code>APIFY_TOKEN</code> is configured.
+      </p>
+    </div>
+
+    <div>
+      <span class="label">Platforms to search</span>
+      <div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        {% for value, label in platforms %}
+        <label class="flex cursor-pointer items-center gap-2.5 rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 py-2.5 text-sm font-semibold text-slate-800 transition hover:border-brand-300 hover:bg-brand-50/40">
+          <input type="checkbox" name="platforms" value="{{ value }}"
+                 class="rounded border-slate-300 text-brand-600 focus:ring-brand-500"
+                 {% if not form.is_bound or value in form.platforms.value %}checked{% endif %}>
+          {% include "partials/platform_icon.html" with platform=value %}
+          <span>{{ label }}</span>
+        </label>
+        {% endfor %}
+      </div>
+      {% include "partials/field_errors.html" with field=form.platforms %}
+    </div>
+
+    <div class="grid gap-4 sm:grid-cols-2">
+      <div>
+        <label for="id_posts_per_platform" class="label">Max results per platform</label>
+        <input type="number" name="posts_per_platform" id="id_posts_per_platform" class="input" min="1"
+               max="{{ form.fields.posts_per_platform.widget.attrs.max }}"
+               value="{{ form.posts_per_platform.value|default:15 }}" required>
+        {% include "partials/field_errors.html" with field=form.posts_per_platform %}
+      </div>
+      <div class="flex items-end pb-1">
+        <p class="text-xs text-slate-500">You're charged only for posts actually returned across platforms.</p>
+      </div>
+    </div>
+
+    <details class="rounded-xl border border-slate-200 p-4">
+      <summary class="cursor-pointer text-sm font-semibold text-slate-700">Optional filters</summary>
+      <div class="mt-4 grid gap-4 sm:grid-cols-2">
+        <div><label class="label" for="id_date_from">From date</label><input type="date" name="date_from" id="id_date_from" class="input" value="{{ form.date_from.value|default:'' }}"></div>
+        <div><label class="label" for="id_date_to">To date</label><input type="date" name="date_to" id="id_date_to" class="input" value="{{ form.date_to.value|default:'' }}"></div>
+        <div><label class="label" for="id_min_likes">Minimum likes</label><input type="number" min="0" name="min_likes" id="id_min_likes" class="input" value="{{ form.min_likes.value|default:'' }}"></div>
+        <div class="flex items-end"><label class="flex items-center gap-2 text-sm"><input type="checkbox" name="include_reposts" class="rounded border-slate-300 text-brand-600" {% if form.include_reposts.value or not form.is_bound %}checked{% endif %}> Include reposts / retweets</label></div>
+      </div>
+    </details>
+
+    {% if form.accept_aup %}
+    <div class="rounded-xl bg-slate-50 p-4 ring-1 ring-slate-200">
+      <label class="flex items-start gap-3 text-sm text-slate-700">
+        <input type="checkbox" name="accept_aup" class="mt-0.5 rounded border-slate-300 text-brand-600" required>
+        <span>{{ form.accept_aup.label }} <a class="link" href="{% url 'legal:aup' %}" target="_blank">Read the policy</a>.</span>
+      </label>
+      {% include "partials/field_errors.html" with field=form.accept_aup %}
+    </div>
+    {% endif %}
+
+    <div class="flex justify-end gap-3">
+      <a href="{% url 'dashboard:home' %}" class="btn-secondary">Cancel</a>
+      <button type="submit" class="btn-primary px-6" {% if quota.exhausted %}disabled{% endif %}>
+        <span>Search all platforms</span>
+        <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z"/></svg>
+      </button>
+    </div>
+  </form>
+
+  {% if recent_batches %}
+  <div class="mt-10">
+    <h2 class="text-lg font-bold text-slate-900">Recent unified searches</h2>
+    <div class="mt-3 overflow-hidden rounded-2xl bg-white shadow-soft ring-1 ring-slate-200/80">
+      <ul class="divide-y divide-slate-100">
+        {% for b in recent_batches %}
+        <li class="flex items-center justify-between px-5 py-3.5 transition hover:bg-slate-50">
+          <div>
+            <a href="{% url 'scraping:search_detail' b.pk %}" class="font-semibold text-slate-900 hover:text-brand-600">{{ b.query }}</a>
+            <p class="text-xs text-slate-500">{{ b.jobs.count }} platform job{{ b.jobs.count|pluralize }} · {{ b.created_at|date:"M j, Y H:i" }}</p>
+          </div>
+          <a href="{% url 'scraping:search_detail' b.pk %}" class="btn-secondary btn-sm">View results →</a>
+        </li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

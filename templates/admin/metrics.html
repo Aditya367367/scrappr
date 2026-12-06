@@ -1,0 +1,27 @@
+{% extends "admin/base_site.html" %}
+{% block breadcrumbs %}<div class="breadcrumbs"><a href="{% url 'admin:index' %}">Home</a> › Metrics</div>{% endblock %}
+{% block content %}
+<style>
+  .m-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-bottom:24px}
+  .m-card{background:var(--darkened-bg);padding:14px;border-radius:8px}.m-card b{display:block;font-size:22px;margin-top:4px}
+  .bar{background:#2546eb;height:14px;border-radius:3px}.bar.ok{background:#16a34a}
+  table.m{width:100%;margin-bottom:24px}
+</style>
+<form method="get" style="margin-bottom:16px">Window:
+  <a href="?days=7">7d</a> · <a href="?days=30">30d</a> · <a href="?days=90">90d</a> (showing last {{ m.days }} days)
+</form>
+<div class="m-grid">
+  <div class="m-card">MRR (INR)<b>₹{{ m.mrr_inr }}</b></div>
+  <div class="m-card">MRR (USD)<b>${{ m.mrr_usd }}</b></div>
+  <div class="m-card">Paying customers<b>{{ m.paying_now }}</b></div>
+  <div class="m-card">Free → paid conversion<b>{{ m.conversion }}%</b></div>
+  <div class="m-card">Users (new in window)<b>{{ m.total_users }} ({{ m.new_users }})</b></div>
+  <div class="m-card">Jobs / posts in window<b>{{ m.jobs_total }} / {{ m.posts_total }}</b></div>
+</div>
+<h2>Success rate per platform</h2>
+<table class="m"><thead><tr><th>Platform</th><th>Jobs</th><th>Finished</th><th>Succeeded (completed+partial)</th><th>Success rate</th></tr></thead>
+<tbody>{% for p in m.per_platform %}<tr><td>{{ p.label }}</td><td>{{ p.total }}</td><td>{{ p.finished }}</td><td>{{ p.ok }}</td><td>{% if p.success_rate is not None %}{{ p.success_rate }}%{% else %}—{% endif %}</td></tr>{% endfor %}</tbody></table>
+<h2>Jobs per day</h2>
+<table class="m"><thead><tr><th style="width:110px">Day</th><th style="width:60px">Jobs</th><th style="width:60px">OK</th><th></th></tr></thead>
+<tbody>{% for d in m.per_day %}<tr><td>{{ d.day|date:"M j" }}</td><td>{{ d.total }}</td><td>{{ d.ok }}</td><td><div class="bar" style="width:{% widthratio d.total m.max_day 100 %}%"></div></td></tr>{% empty %}<tr><td colspan="4">No jobs in this window.</td></tr>{% endfor %}</tbody></table>
+{% endblock %}

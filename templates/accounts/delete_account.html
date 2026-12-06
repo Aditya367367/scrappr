@@ -1,0 +1,14 @@
+{% extends "base.html" %}{% block title %}Delete account{% endblock %}
+{% block content %}
+<div class="mx-auto max-w-lg px-4 py-12">
+  <form method="post" class="card space-y-4">
+    {% csrf_token %}
+    <h1 class="text-xl font-bold text-red-700">Delete your account</h1>
+    <p class="text-sm text-slate-600">This permanently deletes all your data. Active subscriptions are cancelled immediately without refund.</p>
+    <div><label class="label" for="id_confirm_email">{{ delete_form.confirm_email.label }}</label>
+      <input type="email" name="confirm_email" id="id_confirm_email" class="input" required autocomplete="off">
+      {% include "partials/field_errors.html" with field=delete_form.confirm_email %}</div>
+    <div class="flex justify-end gap-2"><a href="{% url 'accounts:settings' %}" class="btn-secondary">Cancel</a><button class="btn-danger">Permanently delete</button></div>
+  </form>
+</div>
+{% endblock %}

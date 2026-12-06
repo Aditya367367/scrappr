@@ -1,0 +1,103 @@
+x-app: &app
+  build: .
+  image: rachayitha:latest
+  env_file: .env
+  environment:
+    DATABASE_URL: postgres://rachayitha:${POSTGRES_PASSWORD:-rachayitha}@postgres:5432/rachayitha
+    REDIS_URL: redis://redis:6379/0
+    CACHE_URL: redis://redis:6379/1
+    CELERY_BROKER_URL: redis://redis:6379/0
+    CELERY_RESULT_BACKEND: redis://redis:6379/0
+  volumes:
+    - media:/app/media
+  depends_on:
+    postgres: { condition: service_healthy }
+    redis: { condition: service_healthy }
+  restart: unless-stopped
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: rachayitha
+      POSTGRES_USER: rachayitha
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-rachayitha}
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U rachayitha"]
+      interval: 5s
+      retries: 10
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes: [redisdata:/data]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      retries: 10
+    restart: unless-stopped
+
+  # Release step: migrations + plan seeding, then exits.
+  migrate:
+    <<: *app
+    command: ["sh", "deploy/entrypoint.sh"]
+    restart: "no"
+
+  web:
+    <<: *app
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+    expose: ["8000"]
+
+  # Default queue (billing webhooks, emails, retention) + free scrapes.
+  worker:
+    <<: *app
+    command: ["celery", "-A", "config", "worker", "-Q", "default,scrape_free", "-c", "2",
+              "--loglevel=INFO", "--max-tasks-per-child=50", "-n", "free@%h"]
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+
+  # Paid queues get more workers. The priority queue (Business plan) is also served here so it
+  # is never starved, and additionally by its own dedicated worker below.
+  worker-paid:
+    <<: *app
+    command: ["celery", "-A", "config", "worker", "-Q", "scrape_priority,scrape_paid", "-c", "6",
+              "--loglevel=INFO", "--max-tasks-per-child=50", "-n", "paid@%h"]
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+
+  worker-priority:
+    <<: *app
+    command: ["celery", "-A", "config", "worker", "-Q", "scrape_priority", "-c", "4",
+              "--loglevel=INFO", "--max-tasks-per-child=50", "-n", "priority@%h"]
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+
+  beat:
+    <<: *app
+    command: ["celery", "-A", "config", "beat", "--loglevel=INFO",
+              "--scheduler", "django_celery_beat.schedulers:DatabaseScheduler"]
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+
+  flower:
+    <<: *app
+    command: ["sh", "-c", "celery -A config flower --port=5555 --basic_auth=$${FLOWER_USER}:$${FLOWER_PASSWORD}"]
+    expose: ["5555"]
+    depends_on:
+      redis: { condition: service_healthy }
+
+  nginx:
+    image: nginx:1.27-alpine
+    volumes:
+      - ./deploy/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    ports: ["80:80", "5555:5555"]
+    depends_on: [web, flower]
+    restart: unless-stopped
+
+volumes:
+  pgdata:
+  redisdata:
+  media:

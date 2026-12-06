@@ -1,0 +1,9 @@
+Your scheduled scrape "{{ schedule.name }}" finished with status: {{ job.get_status_display }}.
+
+New posts collected: {{ job.posts_scraped }} (only new posts count against your quota)
+Target: {{ job.get_platform_display }} · {{ job.target }}
+{% if job.error_message %}Note: {{ job.error_message }}
+{% endif %}
+View and export the results: {{ site_url }}{{ job.get_absolute_url }}
+
+— Rachayitha

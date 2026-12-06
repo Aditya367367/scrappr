@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block content %}
+<article class="prose prose-slate mx-auto max-w-3xl px-4 py-12">
+  {% block legal %}{% endblock %}
+  <hr><p class="text-sm text-slate-500">Questions? Email <a href="mailto:legal@rachayitha.app">legal@rachayitha.app</a>. Last updated: {% block updated %}December 2026{% endblock %}.</p>
+</article>
+{% endblock %}

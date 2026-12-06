@@ -1,0 +1,56 @@
+{% extends "base.html" %}{% block title %}Search: {{ batch.query }}{% endblock %}
+{% block content %}
+<div class="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+  <a href="{% url 'scraping:unified_search' %}" class="text-sm text-slate-500 hover:text-slate-800">← New unified search</a>
+
+  <div class="mt-2 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+    <div>
+      <p class="text-xs font-bold uppercase tracking-widest text-brand-600">Unified Search #{{ batch.pk }}</p>
+      <h1 class="mt-1 text-2xl font-extrabold text-slate-900 break-all">{{ batch.query }}</h1>
+      <p class="mt-1 text-sm text-slate-500">Created {{ batch.created_at|date:"M j, Y H:i" }} · Up to {{ batch.posts_per_platform }} posts per platform</p>
+    </div>
+    <div class="flex flex-wrap gap-2">
+      {% for fmt in export_formats %}
+        <a href="{% url 'scraping:search_export' batch.pk fmt %}" class="btn-secondary btn-sm">⬇ Combined {{ fmt|upper }}</a>
+      {% endfor %}
+    </div>
+  </div>
+
+  {% if batch.skipped_notes %}
+  <div class="mt-4 rounded-xl bg-amber-50 p-3.5 text-xs text-amber-800 ring-1 ring-amber-200">
+    {% for note in batch.skipped_notes %}<p>• {{ note }}</p>{% endfor %}
+  </div>
+  {% endif %}
+
+  <div class="mt-6">
+    {% include "scraping/partials/search_progress.html" with still_active=batch.has_active_jobs total_scraped=0 %}
+  </div>
+
+  <div class="mt-8" x-data="{ pf: '' }">
+    <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <div class="flex flex-wrap items-center gap-2">
+        <button type="button" @click="pf=''"
+                :class="pf === '' ? 'bg-brand-600 text-white' : 'bg-white text-slate-600 ring-1 ring-slate-200 hover:bg-slate-50'"
+                class="badge px-3 py-1.5 transition"
+                hx-get="{% url 'scraping:search_results' batch.pk %}" hx-target="#search-results" hx-include="[name='q']">All platforms</button>
+        {% for value, label in platforms %}
+        <button type="button" @click="pf='{{ value }}'"
+                :class="pf === '{{ value }}' ? 'bg-brand-600 text-white' : 'bg-white text-slate-600 ring-1 ring-slate-200 hover:bg-slate-50'"
+                class="badge px-3 py-1.5 transition"
+                hx-get="{% url 'scraping:search_results' batch.pk %}?platform={{ value }}" hx-target="#search-results" hx-include="[name='q']">{{ label }}</button>
+        {% endfor %}
+      </div>
+      <input type="search" name="q" placeholder="Filter combined results…" class="input w-full sm:w-64"
+             hx-get="{% url 'scraping:search_results' batch.pk %}" hx-trigger="input changed delay:400ms, search"
+             hx-target="#search-results" hx-include="#search-results-sort, #search-results-platform">
+    </div>
+
+    <div id="search-results" class="mt-4"
+         hx-get="{% url 'scraping:search_results' batch.pk %}"
+         hx-trigger="load, searchFinished from:body, refreshSearchResults from:body"
+         hx-include="[name='q']">
+      <div class="card text-center text-sm text-slate-500">Loading combined results…</div>
+    </div>
+  </div>
+</div>
+{% endblock %}

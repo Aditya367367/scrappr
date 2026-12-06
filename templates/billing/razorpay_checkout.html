@@ -1,0 +1,41 @@
+{% extends "base.html" %}{% block title %}Checkout{% endblock %}
+{% block content %}
+<div class="mx-auto max-w-md px-4 py-16 text-center">
+  <div class="card">
+    <h1 class="text-xl font-bold">Subscribe to {{ plan.name }}</h1>
+    <p class="mt-2 text-slate-600">₹{{ amount|floatformat:"0g" }} / {{ interval }} (incl. GST)</p>
+    <button id="pay" class="btn-primary mt-6 w-full">Pay with Razorpay</button>
+    <p class="mt-3 text-xs text-slate-500">UPI, cards, netbanking and wallets supported. Secured by Razorpay.</p>
+    <form id="rzp-callback" method="post" action="{% url 'billing:razorpay_callback' %}" class="hidden">
+      {% csrf_token %}
+      <input type="hidden" name="razorpay_payment_id"><input type="hidden" name="razorpay_subscription_id"><input type="hidden" name="razorpay_signature">
+    </form>
+  </div>
+</div>
+{{ key_id|json_script:"rzp-key" }}{{ subscription_id|json_script:"rzp-sub" }}{{ user_email|json_script:"rzp-email" }}{{ plan.name|json_script:"rzp-plan" }}
+{% endblock %}
+{% block scripts %}
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<script>
+  (function () {
+    const val = (id) => JSON.parse(document.getElementById(id).textContent);
+    const form = document.getElementById("rzp-callback");
+    const rzp = new Razorpay({
+      key: val("rzp-key"),
+      subscription_id: val("rzp-sub"),
+      name: "Rachayitha",
+      description: val("rzp-plan") + " plan",
+      prefill: { email: val("rzp-email") },
+      theme: { color: "#2546eb" },
+      handler: function (resp) {
+        form.razorpay_payment_id.value = resp.razorpay_payment_id;
+        form.razorpay_subscription_id.value = resp.razorpay_subscription_id;
+        form.razorpay_signature.value = resp.razorpay_signature;
+        form.submit();
+      },
+    });
+    document.getElementById("pay").addEventListener("click", (e) => { e.preventDefault(); rzp.open(); });
+    rzp.open();
+  })();
+</script>
+{% endblock %}

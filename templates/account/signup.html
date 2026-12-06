@@ -1,0 +1,54 @@
+{% extends "allauth/layouts/entrance.html" %}
+{% load i18n allauth %}
+{% block head_title %}{% trans "Sign Up" %}{% endblock head_title %}
+{% block content %}
+<div>
+  <p class="text-xs font-bold uppercase tracking-widest text-brand-600">Get started free</p>
+  <h1 class="mt-1 text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">Create your account</h1>
+  <p class="mt-2 text-sm text-slate-600">
+    Already have an account? <a href="{{ login_url }}" class="link">Sign in →</a>
+  </p>
+</div>
+
+{% if form.non_field_errors %}
+<div class="rounded-xl bg-red-50 p-3.5 text-sm text-red-700 ring-1 ring-red-200" role="alert">
+  {% for err in form.non_field_errors %}<p>{{ err }}</p>{% endfor %}
+</div>
+{% endif %}
+
+{% if not SOCIALACCOUNT_ONLY %}
+<form method="post" action="{% url 'account_signup' %}" class="space-y-4">
+  {% csrf_token %}
+  {{ redirect_field }}
+
+  {% for field in form %}
+    <div>
+      <label for="{{ field.id_for_label }}" class="label">{{ field.label }}</label>
+      <input type="{% if 'password' in field.name %}password{% elif field.name == 'email' %}email{% else %}text{% endif %}"
+             name="{{ field.html_name }}"
+             id="{{ field.id_for_label }}"
+             value="{{ field.value|default:'' }}"
+             autocomplete="{% if field.name == 'email' %}email{% elif 'password' in field.name %}new-password{% endif %}"
+             placeholder="{% if field.name == 'email' %}you@company.com{% else %}At least 10 characters{% endif %}"
+             {% if field.field.required %}required{% endif %}
+             class="input py-2.5">
+      {% if field.help_text and not field.errors %}
+        <div class="mt-1.5 text-xs text-slate-500 [&_ul]:list-disc [&_ul]:pl-4 [&_ul]:space-y-0.5">{{ field.help_text|safe }}</div>
+      {% endif %}
+      {% if field.errors %}
+        <p class="mt-1.5 text-xs font-medium text-red-600">{{ field.errors|join:" " }}</p>
+      {% endif %}
+    </div>
+  {% endfor %}
+
+  <button type="submit" class="btn-primary w-full py-3 text-sm">
+    <span>Create free account</span>
+    <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3"/></svg>
+  </button>
+</form>
+{% endif %}
+
+{% if SOCIALACCOUNT_ENABLED %}
+  {% include "socialaccount/snippets/login.html" with page_layout="entrance" %}
+{% endif %}
+{% endblock content %}

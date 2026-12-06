@@ -1,0 +1,13 @@
+.venv/
+__pycache__/
+*.pyc
+.env
+media/
+staticfiles/*
+!staticfiles/.gitkeep
+theme/node_modules/
+static/css/app.css
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+celerybeat-schedule*

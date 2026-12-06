@@ -1,0 +1,17 @@
+<div id="job-progress" class="card"
+     {% if job.is_active %}hx-get="{% url 'scraping:job_progress' job.pk %}" hx-trigger="every 3s" hx-swap="outerHTML" hx-headers='{"X-Last-Count": "{{ job.posts_scraped }}"}'{% endif %}>
+  <div class="flex items-center justify-between">
+    <div class="flex items-center gap-3">
+      {% include "partials/status_badge.html" with status=job.status label=job.get_status_display %}
+      <span class="text-sm text-slate-600">{{ job.posts_scraped }} of {{ job.posts_requested }} posts</span>
+    </div>
+    <span class="text-xs text-slate-400">
+      {% if job.duration %}Took {{ job.duration.seconds }}s{% elif job.started_at %}Started {{ job.started_at|timesince }} ago{% else %}Waiting for a worker…{% endif %}
+    </span>
+  </div>
+  <div class="mt-3 h-2 w-full overflow-hidden rounded-full bg-slate-100">
+    <div class="h-full rounded-full transition-all duration-500 {% if job.status == 'failed' %}bg-red-500{% elif job.status == 'partial' %}bg-amber-500{% elif job.status == 'completed' %}bg-emerald-500{% else %}bg-brand-600{% endif %} {% if job.status == 'queued' %}animate-pulse{% endif %}"
+         style="width: {% if job.status == 'queued' %}5{% else %}{{ job.progress_percent }}{% endif %}%"></div>
+  </div>
+  {% if job.error_message %}<p class="mt-3 text-sm {% if job.status == 'failed' %}text-red-700{% else %}text-amber-700{% endif %}">{{ job.error_message }}</p>{% endif %}
+</div>

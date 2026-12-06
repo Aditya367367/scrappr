@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>{{ invoice.number }}</title>
+<style>
+  @page { size: A4; margin: 18mm; }
+  body { font-family: "DejaVu Sans", sans-serif; font-size: 10.5pt; color: #1e293b; }
+  h1 { font-size: 18pt; margin: 0; } .muted { color: #64748b; }
+  table { width: 100%; border-collapse: collapse; margin-top: 16px; }
+  th, td { padding: 6px 8px; border-bottom: 1px solid #e2e8f0; text-align: left; }
+  th { background: #f8fafc; font-size: 9pt; text-transform: uppercase; color: #475569; }
+  .right { text-align: right; } .grid { display: flex; justify-content: space-between; margin-top: 20px; }
+  .total td { font-weight: bold; border-top: 2px solid #1e293b; }
+</style></head>
+<body>
+  <div class="grid">
+    <div><h1>Tax Invoice</h1><p class="muted">Invoice No: {{ invoice.number }}<br>Date: {{ invoice.issued_at|date:"d M Y" }}</p></div>
+    <div class="right"><strong>{{ company.name }}</strong><br>{{ company.address|linebreaksbr }}<br>{% if company.gstin %}GSTIN: {{ company.gstin }}<br>{% endif %}State code: {{ company.state_code }}</div>
+  </div>
+  <div class="grid">
+    <div><strong>Bill to</strong><br>{{ invoice.billing_name }}<br>{{ invoice.billing_address|linebreaksbr }}{% if invoice.customer_gstin %}<br>GSTIN: {{ invoice.customer_gstin }}{% endif %}</div>
+    <div class="right">{% if invoice.period_start %}Service period:<br>{{ invoice.period_start|date:"d M Y" }} – {{ invoice.period_end|date:"d M Y" }}{% endif %}</div>
+  </div>
+  <table>
+    <thead><tr><th>Description</th><th>SAC</th><th class="right">Amount ({{ invoice.currency }})</th></tr></thead>
+    <tbody>
+      <tr><td>Rachayitha {{ invoice.plan_name }} subscription</td><td>998314</td><td class="right">{{ invoice.amount_taxable }}</td></tr>
+      {% if invoice.igst %}<tr><td colspan="2">IGST @ {{ gst_rate }}%</td><td class="right">{{ invoice.igst }}</td></tr>
+      {% else %}<tr><td colspan="2">CGST @ {{ half_rate }}%</td><td class="right">{{ invoice.cgst }}</td></tr><tr><td colspan="2">SGST @ {{ half_rate }}%</td><td class="right">{{ invoice.sgst }}</td></tr>{% endif %}
+      <tr class="total"><td colspan="2">Total</td><td class="right">{{ invoice.amount_total }}</td></tr>
+    </tbody>
+  </table>
+  <p class="muted" style="margin-top:24px">Payment reference: {{ invoice.provider_invoice_id }} ({{ invoice.get_provider_display }}). This is a computer-generated invoice and does not require a signature.</p>
+</body></html>

@@ -1,0 +1,66 @@
+{% extends "allauth/layouts/base.html" %}
+{% block inner_content %}
+<div class="relative overflow-hidden py-10 sm:py-16">
+  <div class="pointer-events-none absolute inset-0 bg-grid-pattern opacity-60 [mask-image:linear-gradient(to_bottom,white,transparent)]"></div>
+  <div class="relative mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
+    <div class="overflow-hidden rounded-3xl bg-white shadow-2xl ring-1 ring-slate-200/90 lg:grid lg:grid-cols-12">
+      <!-- Left Showcase Panel -->
+      <div class="hidden flex-col justify-between bg-slate-950 p-10 text-white lg:col-span-5 lg:flex">
+        <div>
+          <a href="{% url 'landing' %}" class="inline-flex items-center gap-2.5 text-lg font-extrabold tracking-tight text-white">
+            <span class="grid h-9 w-9 place-items-center rounded-xl bg-gradient-to-br from-brand-500 to-indigo-600 text-base font-bold text-white shadow-sm shadow-brand-600/30">र</span>
+            <span>Rachayitha</span>
+          </a>
+          <h2 class="mt-8 text-2xl font-extrabold leading-snug tracking-tight text-white">
+            Clean public data from social &amp; web pages, in minutes.
+          </h2>
+          <p class="mt-3 text-sm leading-relaxed text-slate-400">
+            Collect publicly visible posts and articles without cookies or passwords. Export straight to CSV, JSON, Excel, or REST API.
+          </p>
+          <ul class="mt-7 space-y-3 text-sm text-slate-200">
+            <li class="flex items-center gap-2.5">
+              <span class="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-emerald-500/20 text-emerald-400">✓</span>
+              <span>10 free posts on signup — no card required</span>
+            </li>
+            <li class="flex items-center gap-2.5">
+              <span class="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-emerald-500/20 text-emerald-400">✓</span>
+              <span>Pay only for posts actually collected</span>
+            </li>
+            <li class="flex items-center gap-2.5">
+              <span class="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-emerald-500/20 text-emerald-400">✓</span>
+              <span>Scheduled scrapes, webhooks &amp; OpenAPI</span>
+            </li>
+          </ul>
+        </div>
+
+        <div class="mt-10 rounded-2xl border border-slate-800 bg-slate-900/90 p-4 font-mono text-xs text-slate-300">
+          <div class="mb-2 flex items-center gap-1.5 text-[10px] uppercase tracking-wider text-slate-500">
+            <span class="h-2 w-2 rounded-full bg-emerald-400"></span> Normalized Export
+          </div>
+          <pre class="overflow-x-auto leading-relaxed text-slate-300">{
+  "platform": "website",
+  "posts_scraped": 25,
+  "formats": ["csv", "json", "xlsx"]
+}</pre>
+        </div>
+      </div>
+
+      <!-- Right Auth Form Panel -->
+      <div class="p-7 sm:p-10 lg:col-span-7">
+        <div class="mb-6 flex items-center justify-between lg:hidden">
+          <a href="{% url 'landing' %}" class="inline-flex items-center gap-2 text-base font-extrabold text-slate-900">
+            <span class="grid h-8 w-8 place-items-center rounded-lg bg-gradient-to-br from-brand-500 to-indigo-600 text-sm font-bold text-white">र</span>
+            <span>Rachayitha</span>
+          </a>
+        </div>
+        <div class="space-y-5">{% block content %}{% endblock content %}</div>
+        <p class="mt-8 border-t border-slate-100 pt-5 text-center text-xs leading-relaxed text-slate-500">
+          By continuing you agree to our <a class="link" href="{% url 'legal:terms' %}">Terms</a>,
+          <a class="link" href="{% url 'legal:privacy' %}">Privacy Policy</a> &amp;
+          <a class="link" href="{% url 'legal:aup' %}">Acceptable Use Policy</a>.
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock inner_content %}

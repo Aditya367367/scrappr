@@ -1,0 +1,27 @@
+<tr id="job-row-{{ job.pk }}">
+  <td class="td">{% include "partials/platform_icon.html" with platform=job.platform %}</td>
+  <td class="td max-w-xs"><a href="{{ job.get_absolute_url }}" class="link block truncate">{{ job.target }}</a><span class="text-xs text-slate-400">{{ job.get_input_type_display }}</span></td>
+  <td class="td">{{ job.posts_requested }}</td>
+  <td class="td">{{ job.posts_scraped }}</td>
+  <td class="td">{% include "partials/status_badge.html" with status=job.status label=job.get_status_display %}</td>
+  <td class="td whitespace-nowrap text-slate-500">{{ job.created_at|date:"M j, H:i" }}</td>
+  <td class="td whitespace-nowrap text-right">
+    <div class="inline-flex items-center gap-1" x-data="{ menu: false }">
+      <a href="{{ job.get_absolute_url }}" class="btn-secondary btn-sm">View</a>
+      {% if job.posts_scraped %}
+      <div class="relative">
+        <button type="button" class="btn-secondary btn-sm" @click="menu = !menu" @click.outside="menu = false">Export ▾</button>
+        <div x-show="menu" x-cloak class="absolute right-0 z-10 mt-1 w-28 rounded-lg bg-white py-1 text-left shadow-lg ring-1 ring-slate-200">
+          {% for fmt in quota.plan.export_formats %}<a href="{% url 'scraping:job_export' job.pk fmt %}" class="block px-3 py-1.5 text-sm hover:bg-slate-50">{{ fmt|upper }}</a>{% endfor %}
+        </div>
+      </div>
+      {% endif %}
+      {% if not job.is_active %}
+      <form method="post" action="{% url 'scraping:job_rerun' job.pk %}" class="inline">{% csrf_token %}<button class="btn-secondary btn-sm" title="Re-run">↻</button></form>
+      <button class="btn-secondary btn-sm text-red-600" title="Delete"
+              hx-post="{% url 'scraping:job_delete' job.pk %}" hx-target="#job-row-{{ job.pk }}" hx-swap="outerHTML"
+              hx-confirm="Delete this job and all its results?">🗑</button>
+      {% endif %}
+    </div>
+  </td>
+</tr>

@@ -1,0 +1,11 @@
+.venv
+.git
+**/__pycache__
+**/*.pyc
+.env
+media/
+staticfiles/
+theme/node_modules
+.pytest_cache
+.mypy_cache
+.ruff_cache

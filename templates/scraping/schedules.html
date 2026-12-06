@@ -1,0 +1,54 @@
+{% extends "base.html" %}{% load scraping_tags %}{% block title %}Scheduled scrapes{% endblock %}
+{% block content %}
+<div class="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+  <h1 class="text-2xl font-bold">Scheduled scrapes</h1>
+  <p class="mt-1 text-sm text-slate-500">Runs automatically. Only posts you haven't collected before count against your quota, and you'll get an email summary after each run.</p>
+
+  <div class="mt-6 grid gap-6 lg:grid-cols-3">
+    <form method="post" class="card space-y-4 lg:col-span-1" x-data="{ platform: '{{ platform }}' }">
+      {% csrf_token %}
+      <h2 class="font-semibold">New schedule</h2>
+      {% if form.non_field_errors %}<div class="rounded-lg bg-red-50 p-3 text-sm text-red-700">{{ form.non_field_errors|join:" " }}</div>{% endif %}
+      <div><label class="label" for="id_name">Name</label><input class="input" name="name" id="id_name" value="{{ form.name.value|default:'' }}" required maxlength="100">{% include "partials/field_errors.html" with field=form.name %}</div>
+      <input type="hidden" name="platform" :value="platform" value="{{ platform }}">
+      <div class="grid grid-cols-3 gap-1 rounded-lg bg-slate-100 p-1">
+        {% for value, label in platforms %}
+        <button type="button" class="rounded-md px-2 py-1.5 text-xs font-medium" :class="platform === '{{ value }}' ? 'bg-white shadow' : 'text-slate-500'"
+                @click="platform = '{{ value }}'" hx-get="{% url 'scraping:fields' %}?platform={{ value }}" hx-target="#schedule-target">{{ label }}</button>
+        {% endfor %}
+      </div>
+      <div id="schedule-target">{% include "scraping/partials/target_fields.html" with choices=form.fields.input_type.choices %}</div>
+      <div class="grid grid-cols-3 gap-3">
+        <div><label class="label" for="id_posts_requested">Posts/run</label><input class="input" type="number" min="1" name="posts_requested" id="id_posts_requested" value="{{ form.posts_requested.value|default:25 }}">{% include "partials/field_errors.html" with field=form.posts_requested %}</div>
+        <div><label class="label" for="id_frequency">Frequency</label><select class="input" name="frequency" id="id_frequency"><option value="daily">Daily</option><option value="weekly" {% if form.frequency.value == 'weekly' %}selected{% endif %}>Weekly (Mon)</option></select></div>
+        <div><label class="label" for="id_hour_utc">Hour UTC</label><input class="input" type="number" min="0" max="23" name="hour_utc" id="id_hour_utc" value="{{ form.hour_utc.value|default:6 }}">{% include "partials/field_errors.html" with field=form.hour_utc %}</div>
+      </div>
+      <input type="hidden" name="include_reposts" value="on">
+      <button class="btn-primary w-full">Create schedule</button>
+    </form>
+
+    <div class="lg:col-span-2">
+      <div class="overflow-x-auto rounded-xl bg-white shadow-sm ring-1 ring-slate-200">
+        <table class="min-w-full divide-y divide-slate-200">
+          <thead class="bg-slate-50"><tr><th class="th">Name</th><th class="th">Target</th><th class="th">Frequency</th><th class="th">Last run</th><th class="th">Status</th><th class="th text-right">Actions</th></tr></thead>
+          <tbody class="divide-y divide-slate-100">
+          {% for s in schedules %}
+            <tr>
+              <td class="td font-medium">{{ s.name }}</td>
+              <td class="td"><div class="flex items-center gap-2">{% include "partials/platform_icon.html" with platform=s.platform %}<span class="truncate">{{ s.target }}</span></div></td>
+              <td class="td">{{ s.get_frequency_display }} · {{ s.hour_utc }}:00 UTC · {{ s.posts_requested }} posts</td>
+              <td class="td text-slate-500">{{ s.last_run_at|date:"M j, H:i"|default:"Never" }}</td>
+              <td class="td">{% if s.is_active %}<span class="badge bg-emerald-100 text-emerald-800">Active</span>{% else %}<span class="badge bg-slate-100 text-slate-600">Paused</span>{% endif %}</td>
+              <td class="td text-right whitespace-nowrap">
+                <form method="post" action="{% url 'scraping:schedule_toggle' s.pk %}" class="inline">{% csrf_token %}<button class="btn-secondary btn-sm">{% if s.is_active %}Pause{% else %}Resume{% endif %}</button></form>
+                <form method="post" action="{% url 'scraping:schedule_delete' s.pk %}" class="inline" onsubmit="return confirm('Delete this schedule?')">{% csrf_token %}<button class="btn-secondary btn-sm text-red-600">Delete</button></form>
+              </td>
+            </tr>
+          {% empty %}<tr><td colspan="6" class="td py-10 text-center text-slate-500">No schedules yet.</td></tr>{% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,18 @@
+{% load allauth %}
+<div class="space-y-1">
+  {% if attrs.type == "checkbox" or attrs.type == "radio" %}
+  <label class="flex items-center gap-2 text-sm text-slate-700" for="{{ attrs.id }}">
+    <input class="rounded border-slate-300 text-brand-600" {% if attrs.required %}required{% endif %} {% if attrs.disabled %}disabled{% endif %} {% if attrs.checked %}checked{% endif %} {% if attrs.name %}name="{{ attrs.name }}"{% endif %} {% if attrs.id %}id="{{ attrs.id }}"{% endif %} {% if attrs.value is not None %}value="{{ attrs.value }}"{% endif %} type="{{ attrs.type }}">
+    {% slot label %}{% endslot %}
+  </label>
+  {% else %}
+  <label class="label" for="{{ attrs.id }}">{% slot label %}{% endslot %}</label>
+  {% if attrs.type == "textarea" %}
+  <textarea class="input" {% if attrs.required %}required{% endif %} {% if attrs.rows %}rows="{{ attrs.rows }}"{% endif %} {% if attrs.name %}name="{{ attrs.name }}"{% endif %} {% if attrs.id %}id="{{ attrs.id }}"{% endif %} {% if attrs.placeholder %}placeholder="{{ attrs.placeholder }}"{% endif %}>{% slot value %}{% endslot %}</textarea>
+  {% else %}
+  <input class="input" {% if attrs.required %}required{% endif %} {% if attrs.disabled %}disabled{% endif %} {% if attrs.readonly %}readonly{% endif %} {% if attrs.name %}name="{{ attrs.name }}"{% endif %} {% if attrs.id %}id="{{ attrs.id }}"{% endif %} {% if attrs.placeholder %}placeholder="{{ attrs.placeholder }}"{% endif %} {% if attrs.autocomplete %}autocomplete="{{ attrs.autocomplete }}"{% endif %} {% if attrs.value is not None %}value="{{ attrs.value }}"{% endif %} type="{{ attrs.type }}">
+  {% endif %}
+  {% endif %}
+  {% if slots.help_text %}<p class="text-xs text-slate-500">{% slot help_text %}{% endslot %}</p>{% endif %}
+  {% if attrs.errors %}<p class="text-xs text-red-600">{% for e in attrs.errors %}{{ e }} {% endfor %}</p>{% endif %}
+</div>

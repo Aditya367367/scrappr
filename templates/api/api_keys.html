@@ -1,0 +1,61 @@
+{% extends "base.html" %}{% block title %}API keys{% endblock %}
+{% block content %}
+<div class="mx-auto max-w-5xl px-4 py-8 sm:px-6 lg:px-8">
+  <div class="flex items-center justify-between">
+    <h1 class="text-2xl font-bold">API keys</h1>
+    <a href="{% url 'api-docs' %}" class="link text-sm">API documentation ↗</a>
+  </div>
+
+  {% if new_key %}
+  <div class="mt-6 rounded-xl bg-emerald-50 p-4 ring-1 ring-emerald-200" x-data="{ copied: false }">
+    <p class="text-sm font-semibold text-emerald-900">Your new key — copy it now, it won't be shown again.</p>
+    <div class="mt-2 flex gap-2">
+      <code class="flex-1 overflow-x-auto rounded-lg bg-white px-3 py-2 font-mono text-sm ring-1 ring-emerald-200" x-ref="k">{{ new_key }}</code>
+      <button type="button" class="btn-secondary" @click="navigator.clipboard.writeText($refs.k.textContent); copied = true" x-text="copied ? 'Copied' : 'Copy'">Copy</button>
+    </div>
+  </div>
+  {% endif %}
+
+  <form method="post" class="card mt-6 flex flex-col gap-3 sm:flex-row sm:items-end">
+    {% csrf_token %}
+    <div class="flex-1"><label class="label" for="id_name">New key name</label>{{ form.name.as_widget }}{% include "partials/field_errors.html" with field=form.name %}
+      {% if form.non_field_errors %}<p class="mt-1 text-xs text-red-600">{{ form.non_field_errors|join:" " }}</p>{% endif %}</div>
+    <button class="btn-primary">Create key</button>
+  </form>
+
+  <div class="mt-6 overflow-x-auto rounded-xl bg-white shadow-sm ring-1 ring-slate-200">
+    <table class="min-w-full divide-y divide-slate-200">
+      <thead class="bg-slate-50"><tr><th class="th">Name</th><th class="th">Key</th><th class="th">Requests</th><th class="th">Jobs</th><th class="th">Last used</th><th class="th">Status</th><th class="th"></th></tr></thead>
+      <tbody class="divide-y divide-slate-100">
+        {% for key in keys %}
+        <tr>
+          <td class="td font-medium">{{ key.name }}</td>
+          <td class="td font-mono text-xs">{{ key.prefix }}_••••</td>
+          <td class="td">{{ key.request_count }}</td>
+          <td class="td">{{ key.jobs.count }}</td>
+          <td class="td text-slate-500">{{ key.last_used_at|date:"M j, H:i"|default:"Never" }}</td>
+          <td class="td">{% if key.is_active %}<span class="badge bg-emerald-100 text-emerald-800">Active</span>{% else %}<span class="badge bg-slate-100 text-slate-600">Revoked {{ key.revoked_at|date:"M j" }}</span>{% endif %}</td>
+          <td class="td text-right">{% if key.is_active %}<form method="post" action="{% url 'api_key_revoke' key.pk %}" onsubmit="return confirm('Revoke this key? Apps using it will stop working.')">{% csrf_token %}<button class="btn-secondary btn-sm text-red-600">Revoke</button></form>{% endif %}</td>
+        </tr>
+        {% empty %}<tr><td colspan="7" class="td py-8 text-center text-slate-500">No keys yet.</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card mt-6 space-y-3 text-sm">
+    <h2 class="font-semibold">Quick start</h2>
+    <pre class="overflow-x-auto rounded-lg bg-slate-900 p-4 text-xs text-slate-100">curl -X POST {{ request.scheme }}://{{ request.get_host }}/api/v1/jobs/ \
+  -H "Authorization: Bearer $RACHAYITHA_KEY" -H "Content-Type: application/json" \
+  -d '{"platform": "x", "input_type": "username", "target": "nasa", "posts_requested": 50,
+       "webhook_url": "https://example.com/hooks/rachayitha"}'
+
+curl -H "Authorization: Bearer $RACHAYITHA_KEY" {{ request.scheme }}://{{ request.get_host }}/api/v1/jobs/123/
+curl -H "Authorization: Bearer $RACHAYITHA_KEY" "{{ request.scheme }}://{{ request.get_host }}/api/v1/jobs/123/posts/?format=csv&amp;page=1"</pre>
+    <p>Rate limit: 60 requests per minute per key. A <code>402</code> response means your quota is used up.</p>
+    <div x-data="{ show: false }">
+      <p><strong>Webhook signing secret</strong> — verify <code>X-Rachayitha-Signature: sha256=HMAC_SHA256(secret, timestamp + "." + body)</code> using the <code>X-Rachayitha-Timestamp</code> header.</p>
+      <div class="mt-2 flex gap-2"><code class="rounded bg-slate-100 px-2 py-1 font-mono text-xs" x-text="show ? '{{ webhook_secret }}' : '••••••••••••••••'"></code><button type="button" class="link text-xs" @click="show = !show" x-text="show ? 'Hide' : 'Reveal'"></button></div>
+    </div>
+  </div>
+</div>
+{% endblock %}

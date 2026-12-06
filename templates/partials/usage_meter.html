@@ -1,0 +1,25 @@
+<div class="card flex flex-col justify-between">
+  <div>
+    <div class="flex items-center justify-between">
+      <h2 class="text-sm font-bold uppercase tracking-wider text-slate-500">Usage{% if not quota.is_free %} this period{% endif %}</h2>
+      <span class="badge bg-brand-50 text-brand-700 ring-1 ring-brand-200/80">{{ quota.plan.name }} plan</span>
+    </div>
+    <p class="mt-3 text-2xl font-extrabold tracking-tight text-slate-900 tabular-nums">
+      {% if quota.is_free %}
+        {{ quota.used }} of {{ quota.limit }} free posts used
+      {% elif quota.limit >= 10000000 %}
+        {{ quota.used|floatformat:"0g" }} used · Unlimited credits
+      {% else %}
+        {{ quota.used|floatformat:"0g" }} of {{ quota.limit|floatformat:"0g" }} monthly posts used
+      {% endif %}
+    </p>
+    <div class="mt-4 h-2.5 w-full overflow-hidden rounded-full bg-slate-100" role="progressbar" aria-valuenow="{{ quota.percent_used }}" aria-valuemin="0" aria-valuemax="100">
+      <div class="h-full rounded-full transition-all duration-300 {% if quota.percent_used >= 90 %}bg-red-500{% elif quota.percent_used >= 70 %}bg-amber-500{% else %}bg-brand-600{% endif %}" style="width: {{ quota.percent_used }}%"></div>
+    </div>
+  </div>
+  <p class="mt-4 text-xs text-slate-500">
+    {% if quota.is_free %}Free posts never reset. <a class="link" href="{% url 'billing:pricing' %}">Upgrade</a> for a monthly allowance.
+    {% elif quota.limit >= 10000000 %}Test account with API access, schedules, and all exports unlocked.
+    {% elif quota.period_end %}Resets {{ quota.period_end|date:"M j, Y" }} on renewal.{% endif %}
+  </p>
+</div>

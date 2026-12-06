@@ -1,0 +1,9 @@
+{% if page.has_other_pages %}
+<nav class="mt-4 flex items-center justify-between text-sm" aria-label="Pagination">
+  <span class="text-slate-500">Page {{ page.number }} of {{ page.paginator.num_pages }} · {{ page.paginator.count }} total</span>
+  <div class="flex gap-2">
+    {% if page.has_previous %}<a class="btn-secondary btn-sm" href="?page={{ page.previous_page_number }}{{ qs }}">← Prev</a>{% endif %}
+    {% if page.has_next %}<a class="btn-secondary btn-sm" href="?page={{ page.next_page_number }}{{ qs }}">Next →</a>{% endif %}
+  </div>
+</nav>
+{% endif %}

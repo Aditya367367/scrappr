@@ -1,0 +1,92 @@
+{# expects: plans, currency, current_plan; inside an x-data="{ yearly: false }" scope #}
+<div class="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
+  {% for plan in plans %}
+  <div class="card flex flex-col transition-all duration-200 {% if plan.slug == 'pro' %}relative ring-2 ring-brand-600 shadow-glow{% else %}hover:ring-slate-300{% endif %}">
+    <div class="flex items-center justify-between gap-2">
+      <h3 class="text-lg font-bold text-slate-900">{{ plan.name }}</h3>
+      {% if plan.slug == 'pro' %}<span class="badge bg-brand-600 text-white shadow-xs">Most popular</span>{% endif %}
+    </div>
+    <p class="mt-1.5 min-h-[2.5rem] text-sm leading-snug text-slate-500">{{ plan.description }}</p>
+
+    <div class="mt-5 border-b border-slate-100 pb-5 tabular-nums">
+      {% if plan.is_free %}
+        <p class="text-4xl font-extrabold tracking-tight text-slate-900">{% if currency == "INR" %}₹0{% else %}$0{% endif %}</p>
+        <p class="mt-1 text-xs font-medium text-slate-500">forever · 10 posts total</p>
+      {% else %}
+        <p class="text-4xl font-extrabold tracking-tight text-slate-900" x-show="!yearly">{% if currency == "INR" %}₹{{ plan.price_inr|floatformat:"0g" }}{% else %}${{ plan.price_usd|floatformat:"0g" }}{% endif %}<span class="text-sm font-medium text-slate-500">/mo</span></p>
+        <p class="text-4xl font-extrabold tracking-tight text-slate-900" x-show="yearly" x-cloak>{% if currency == "INR" %}₹{{ plan.price_inr_yearly|floatformat:"0g" }}{% else %}${{ plan.price_usd_yearly|floatformat:"0g" }}{% endif %}<span class="text-sm font-medium text-slate-500">/yr</span></p>
+        <p class="mt-1 text-xs font-medium text-slate-500">{% if currency == "INR" %}incl. 18% GST{% else %}billed in USD{% endif %}</p>
+      {% endif %}
+    </div>
+
+    <ul class="mt-5 flex-1 space-y-2.5 text-sm text-slate-600">
+      <li class="flex items-center gap-2">
+        <svg class="h-4 w-4 shrink-0 text-emerald-500" fill="none" viewBox="0 0 24 24" stroke-width="2.4" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>
+        <span>{% if plan.is_free %}10 posts total{% else %}<strong class="font-semibold text-slate-900">{{ plan.monthly_post_limit|floatformat:"0g" }}</strong> posts / month{% endif %}</span>
+      </li>
+      <li class="flex items-center gap-2">
+        <svg class="h-4 w-4 shrink-0 text-emerald-500" fill="none" viewBox="0 0 24 24" stroke-width="2.4" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>
+        <span>{{ plan.max_concurrent_jobs }} concurrent job{{ plan.max_concurrent_jobs|pluralize }}</span>
+      </li>
+      <li class="flex items-center gap-2">
+        <svg class="h-4 w-4 shrink-0 text-emerald-500" fill="none" viewBox="0 0 24 24" stroke-width="2.4" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>
+        <span>Export: {{ plan.export_formats|join:", "|upper }}</span>
+      </li>
+      <li class="flex items-center gap-2">
+        <svg class="h-4 w-4 shrink-0 text-emerald-500" fill="none" viewBox="0 0 24 24" stroke-width="2.4" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>
+        <span>{{ plan.retention_days }}-day data retention</span>
+      </li>
+      <li class="flex items-center gap-2 {% if not plan.allows_scheduling %}text-slate-400{% endif %}">
+        {% if plan.allows_scheduling %}
+          <svg class="h-4 w-4 shrink-0 text-emerald-500" fill="none" viewBox="0 0 24 24" stroke-width="2.4" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>
+          <span>Scheduled scrapes</span>
+        {% else %}
+          <svg class="h-4 w-4 shrink-0 text-slate-300" fill="none" viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+          <span class="line-through">Scheduled scrapes</span>
+        {% endif %}
+      </li>
+      <li class="flex items-center gap-2 {% if not plan.allows_api %}text-slate-400{% endif %}">
+        {% if plan.allows_api %}
+          <svg class="h-4 w-4 shrink-0 text-emerald-500" fill="none" viewBox="0 0 24 24" stroke-width="2.4" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>
+          <span>REST API + webhooks</span>
+        {% else %}
+          <svg class="h-4 w-4 shrink-0 text-slate-300" fill="none" viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+          <span class="line-through">REST API + webhooks</span>
+        {% endif %}
+      </li>
+      {% if plan.queue == "scrape_priority" %}
+      <li class="flex items-center gap-2">
+        <svg class="h-4 w-4 shrink-0 text-emerald-500" fill="none" viewBox="0 0 24 24" stroke-width="2.4" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>
+        <span class="font-medium text-slate-900">Priority workers</span>
+      </li>
+      {% endif %}
+    </ul>
+
+    <div class="mt-6">
+      {% if not user.is_authenticated %}
+        <a href="{% url 'account_signup' %}" class="{% if plan.slug == 'pro' %}btn-primary{% else %}btn-secondary{% endif %} w-full">{% if plan.is_free %}Start free{% else %}Get started{% endif %}</a>
+      {% elif plan.slug == current_plan %}
+        <button class="btn-secondary w-full" disabled>Current plan</button>
+      {% elif plan.is_free %}
+        <a href="{% url 'billing:home' %}" class="btn-secondary w-full">Manage plan</a>
+      {% else %}
+        <form method="post" action="{% url 'billing:checkout' %}" class="space-y-2">
+          {% csrf_token %}
+          <input type="hidden" name="plan" value="{{ plan.slug }}">
+          <input type="hidden" name="interval" :value="yearly ? 'year' : 'month'" value="month">
+          {% if not user.country %}
+          <select name="country" required class="input" aria-label="Billing country">
+            <option value="">Billing country…</option>
+            <option value="IN">India (₹ INR, Razorpay)</option>
+            <option value="US">United States</option><option value="GB">United Kingdom</option>
+            <option value="CA">Canada</option><option value="AU">Australia</option><option value="DE">Germany</option>
+            <option value="SG">Singapore</option><option value="AE">UAE</option><option value="ZZ">Other (USD)</option>
+          </select>
+          {% endif %}
+          <button class="{% if plan.slug == 'pro' %}btn-primary{% else %}btn-secondary{% endif %} w-full">{% if current_plan and current_plan != "free" %}Switch to {{ plan.name }}{% else %}Upgrade to {{ plan.name }}{% endif %}</button>
+        </form>
+      {% endif %}
+    </div>
+  </div>
+  {% endfor %}
+</div>

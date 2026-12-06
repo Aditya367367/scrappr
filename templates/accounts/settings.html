@@ -1,0 +1,38 @@
+{% extends "base.html" %}{% block title %}Settings{% endblock %}
+{% block content %}
+<div class="mx-auto max-w-3xl space-y-6 px-4 py-8 sm:px-6 lg:px-8">
+  <h1 class="text-2xl font-bold">Settings</h1>
+  <form method="post" class="card space-y-4">
+    {% csrf_token %}
+    <h2 class="font-semibold">Profile &amp; billing details</h2>
+    <div class="grid gap-4 sm:grid-cols-2">
+      {% for field in form %}
+      <div class="{% if field.name == 'billing_address' %}sm:col-span-2{% endif %}">
+        <label class="label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+        {{ field.as_widget }}
+        {% if field.help_text %}<p class="mt-1 text-xs text-slate-500">{{ field.help_text }}</p>{% endif %}
+        {% include "partials/field_errors.html" %}
+      </div>
+      {% endfor %}
+    </div>
+    <div class="flex justify-end"><button class="btn-primary">Save</button></div>
+  </form>
+
+  <div class="card">
+    <h2 class="font-semibold">Email &amp; password</h2>
+    <p class="mt-1 text-sm text-slate-600">Signed in as <strong>{{ user.email }}</strong>{% if user.is_email_verified %} <span class="badge bg-emerald-100 text-emerald-800">verified</span>{% endif %}.</p>
+    <div class="mt-4 flex flex-wrap gap-2">
+      <a href="{% url 'account_email' %}" class="btn-secondary">Manage email</a>
+      <a href="{% url 'account_change_password' %}" class="btn-secondary">Change password</a>
+      <a href="{% url 'socialaccount_connections' %}" class="btn-secondary">Connected accounts</a>
+    </div>
+    {% if user.accepted_aup_at %}<p class="mt-4 text-xs text-slate-500">You accepted the Acceptable Use Policy on {{ user.accepted_aup_at|date:"M j, Y" }}.</p>{% endif %}
+  </div>
+
+  <div class="card ring-red-200">
+    <h2 class="font-semibold text-red-700">Delete account</h2>
+    <p class="mt-1 text-sm text-slate-600">Permanently deletes your account, all jobs, scraped posts, API keys and schedules, and cancels any subscription. This cannot be undone.</p>
+    <a href="{% url 'accounts:delete' %}" class="btn-danger mt-4">Delete my account</a>
+  </div>
+</div>
+{% endblock %}

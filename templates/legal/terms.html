@@ -1,0 +1,26 @@
+{% extends "legal/base_legal.html" %}{% block title %}Terms of Service{% endblock %}
+{% block legal %}
+<h1>Terms of Service</h1>
+<p>These Terms govern your use of Rachayitha (the "Service"), operated by Rachayitha. By creating an account you agree to them.</p>
+<h2>1. The Service</h2>
+<p>Rachayitha collects content that is <strong>publicly visible without logging in</strong> on LinkedIn, Instagram and X and delivers it to you as structured data. We never ask for, store or use your social media passwords or session cookies, and we do not collect private messages, email addresses or phone numbers.</p>
+<h2>2. Your responsibilities</h2>
+<ul>
+  <li>You must accept and follow our <a href="{% url 'legal:aup' %}">Acceptable Use Policy</a>.</li>
+  <li>You are solely responsible for how you use the data, including compliance with the terms of the source platforms and with applicable law — including India's Digital Personal Data Protection Act 2023 (DPDP Act), the EU/UK GDPR, and anti-spam and consumer-protection laws.</li>
+  <li>You are the controller (or "data fiduciary") of any personal data you export; we act as your processor for scrape jobs you run.</li>
+  <li>Keep your credentials and API keys secret. You are responsible for activity under your account.</li>
+</ul>
+<h2>3. Plans, quotas and payment</h2>
+<p>The free tier includes a lifetime allowance of free posts per person. Paid plans include a monthly allowance that resets when your renewal payment is confirmed. Quota is charged only for posts actually delivered. Subscriptions renew automatically until cancelled; cancellation takes effect at the end of the paid period. If a renewal payment fails you have a 3-day grace period, after which your account moves to the free tier. Indian customers are billed in INR through Razorpay (prices include GST); other customers are billed in USD through Stripe.</p>
+<h2>4. Availability</h2>
+<p>Source platforms change frequently and may limit what is publicly visible. We do not guarantee that any particular target can be scraped or that a job will return the number of posts requested. Missing values are left blank, never estimated.</p>
+<h2>5. Data retention</h2>
+<p>Scraped posts are deleted automatically after the retention period of your plan (30 days on Free, 90 days on paid plans). You can delete jobs or your entire account at any time.</p>
+<h2>6. Suspension</h2>
+<p>We may suspend or terminate accounts that breach these Terms or the AUP, or that we reasonably believe create legal risk for us, the source platforms or the people whose content is collected.</p>
+<h2>7. Liability</h2>
+<p>The Service is provided "as is". To the maximum extent permitted by law, our aggregate liability is limited to the fees you paid in the 12 months before the claim.</p>
+<h2>8. Governing law</h2>
+<p>These Terms are governed by the laws of India, with courts in Bengaluru having exclusive jurisdiction, without prejudice to mandatory consumer protections in your country of residence.</p>
+{% endblock %}

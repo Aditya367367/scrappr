@@ -1,0 +1,6 @@
+{% load allauth %}
+<section class="space-y-3 border-t border-slate-100 pt-4 first:border-0 first:pt-0">
+  <h2 class="font-semibold text-slate-900">{% slot title %}{% endslot %}</h2>
+  {% slot body %}{% endslot %}
+  {% if slots.actions %}<div class="flex flex-wrap gap-2">{% for action in slots.actions %}{{ action }}{% endfor %}</div>{% endif %}
+</section>

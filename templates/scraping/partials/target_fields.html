@@ -1,0 +1,16 @@
+{% load scraping_tags %}
+<div class="grid gap-4 sm:grid-cols-3" x-data="{ it: '{{ form.input_type.value|default:choices.0.0 }}', help: {{ input_help|safe_json }} }">
+  <div>
+    <label class="label" for="id_input_type">Input type</label>
+    <select name="input_type" id="id_input_type" class="input" x-model="it">
+      {% for value, label in choices %}<option value="{{ value }}" {% if form.input_type.value == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
+    </select>
+    {% include "partials/field_errors.html" with field=form.input_type %}
+  </div>
+  <div class="sm:col-span-2">
+    <label class="label" for="id_target" x-text="help[it] ? help[it].label : 'Target'">Target</label>
+    <input type="text" name="target" id="id_target" class="input" required maxlength="500"
+           :placeholder="help[it] ? help[it].placeholder : ''" value="{{ form.target.value|default:'' }}">
+    {% include "partials/field_errors.html" with field=form.target %}
+  </div>
+</div>

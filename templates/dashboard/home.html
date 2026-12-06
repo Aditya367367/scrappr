@@ -1,0 +1,61 @@
+{% extends "base.html" %}{% block title %}Dashboard{% endblock %}
+{% block content %}
+<div class="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+  {% if quota.exhausted %}
+  <div class="mb-6 flex flex-col gap-3 rounded-2xl bg-amber-50 p-4 ring-1 ring-amber-200 sm:flex-row sm:items-center sm:justify-between">
+    <p class="text-sm text-amber-900">
+      {% if quota.is_free %}<strong>You've used all {{ quota.limit }} free posts.</strong> Upgrade to a paid plan to keep scraping.
+      {% else %}<strong>You've reached this period's limit.</strong> It resets on renewal{% if quota.period_end %} ({{ quota.period_end|date:"M j" }}){% endif %}, or upgrade now.{% endif %}
+    </p>
+    <a href="{% url 'billing:pricing' %}" class="btn-primary shrink-0">See plans</a>
+  </div>
+  {% endif %}
+
+  <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+    <div>
+      <h1 class="text-3xl font-extrabold tracking-tight text-slate-900">Dashboard</h1>
+      <p class="mt-1 text-sm text-slate-500">Welcome back, <span class="font-medium text-slate-700">{{ user.first_name|default:user.email }}</span>.</p>
+    </div>
+    <div class="flex flex-wrap gap-2.5">
+      {% if quota.exhausted %}
+        <button class="btn-primary" hx-get="{% url 'billing:pricing_modal' %}" hx-target="#modal">+ New scrape</button>
+      {% else %}
+        <a href="{% url 'scraping:unified_search' %}" class="btn-secondary">Search all platforms</a>
+        <a href="{% url 'scraping:new' %}" class="btn-primary">+ New scrape</a>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="mt-8 grid gap-6 lg:grid-cols-3">
+    <div class="lg:col-span-1">{% include "partials/usage_meter.html" %}</div>
+    <div class="card lg:col-span-2">
+      <div class="flex items-center justify-between">
+        <h2 class="text-sm font-bold uppercase tracking-wider text-slate-500">Workspace Guide</h2>
+        <span class="badge bg-slate-100 text-slate-600">{{ quota.plan.name }} tier</span>
+      </div>
+      <ul class="mt-4 space-y-3 text-sm text-slate-600">
+        <li class="flex items-start gap-2.5">
+          <svg class="mt-0.5 h-4 w-4 shrink-0 text-brand-600" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          <span>You're charged only for posts actually collected — unused reservations are refunded automatically.</span>
+        </li>
+        <li class="flex items-start gap-2.5">
+          <svg class="mt-0.5 h-4 w-4 shrink-0 text-brand-600" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3c2.755 0 5.455.232 8.083.678.533.09.917.556.917 1.096v1.044a2.25 2.25 0 01-.659 1.591l-5.432 5.432a2.25 2.25 0 00-.659 1.591v2.927a2.25 2.25 0 01-1.244 2.013L9.75 21v-6.568a2.25 2.25 0 00-.659-1.591L3.659 7.409A2.25 2.25 0 013 5.818V4.774c0-.54.384-1.006.917-1.096A48.32 48.32 0 0112 3z"/></svg>
+          <span>Use filters (date range, minimum likes) to capture exactly the posts you need.</span>
+        </li>
+        <li class="flex items-start gap-2.5">
+          <svg class="mt-0.5 h-4 w-4 shrink-0 text-brand-600" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          <span>{% if quota.plan.allows_scheduling %}<a class="link" href="{% url 'scraping:schedules' %}">Schedule</a> recurring scrapes to track accounts over time.{% else %}Pro plans unlock daily/weekly scheduled scrapes and the <a class="link" href="{% url 'api-docs' %}">REST API</a>.{% endif %}</span>
+        </li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="mt-10">
+    <div class="flex items-center justify-between">
+      <h2 class="text-lg font-bold text-slate-900">Recent jobs</h2>
+      <a href="{% url 'scraping:job_list' %}" class="link text-sm">View all jobs →</a>
+    </div>
+    <div class="mt-4">{% include "dashboard/partials/jobs_table.html" %}</div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,26 @@
+{% extends "base.html" %}{% block title %}Jobs{% endblock %}
+{% block content %}
+<div class="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+  <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+    <div>
+      <h1 class="text-3xl font-extrabold tracking-tight text-slate-900">All jobs</h1>
+      <p class="mt-1 text-sm text-slate-500">Monitor running scrapes and export completed datasets.</p>
+    </div>
+    <a href="{% url 'scraping:new' %}" class="btn-primary">+ New scrape</a>
+  </div>
+  <div class="mt-6 flex flex-wrap gap-2 text-sm">
+    <a href="?" class="badge px-3 py-1.5 transition {% if not status %}bg-brand-600 text-white shadow-xs{% else %}bg-white text-slate-600 ring-1 ring-slate-200 hover:bg-slate-50{% endif %}">All</a>
+    <a href="?status=running" class="badge px-3 py-1.5 transition {% if status == 'running' %}bg-brand-600 text-white shadow-xs{% else %}bg-white text-slate-600 ring-1 ring-slate-200 hover:bg-slate-50{% endif %}">Running</a>
+    <a href="?status=completed" class="badge px-3 py-1.5 transition {% if status == 'completed' %}bg-brand-600 text-white shadow-xs{% else %}bg-white text-slate-600 ring-1 ring-slate-200 hover:bg-slate-50{% endif %}">Completed</a>
+    <a href="?status=partial" class="badge px-3 py-1.5 transition {% if status == 'partial' %}bg-brand-600 text-white shadow-xs{% else %}bg-white text-slate-600 ring-1 ring-slate-200 hover:bg-slate-50{% endif %}">Partial</a>
+    <a href="?status=failed" class="badge px-3 py-1.5 transition {% if status == 'failed' %}bg-brand-600 text-white shadow-xs{% else %}bg-white text-slate-600 ring-1 ring-slate-200 hover:bg-slate-50{% endif %}">Failed</a>
+  </div>
+  <div class="mt-5 overflow-x-auto rounded-2xl bg-white shadow-soft ring-1 ring-slate-200/80">
+    <table class="min-w-full divide-y divide-slate-200">
+      <thead class="bg-slate-50/90"><tr><th class="th">Platform</th><th class="th">Target</th><th class="th">Requested</th><th class="th">Scraped</th><th class="th">Status</th><th class="th">Created</th><th class="th text-right">Actions</th></tr></thead>
+      <tbody class="divide-y divide-slate-100">{% for job in page %}{% include "scraping/partials/job_row.html" %}{% empty %}<tr><td colspan="7" class="td py-12 text-center text-slate-500">No jobs found.</td></tr>{% endfor %}</tbody>
+    </table>
+  </div>
+  {% if status %}{% include "partials/pagination.html" with page=page qs="&status="|add:status %}{% else %}{% include "partials/pagination.html" with page=page qs="" %}{% endif %}
+</div>
+{% endblock %}
